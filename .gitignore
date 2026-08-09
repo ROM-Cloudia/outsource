@@ -8,3 +8,4 @@ logs/
 *.jsonl
 coverage/
 *.tsbuildinfo
+.worktrees/
