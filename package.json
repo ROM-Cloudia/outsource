@@ -1,11 +1,11 @@
 {
-  "name": "local-llm-workers-mcp",
-  "version": "0.1.0",
-  "description": "A small local MCP server exposing optional DeepSeek and Gemini workers.",
+  "name": "outsource-mcp",
+  "version": "0.2.0",
+  "description": "A bounded Gemini Flash-Lite grunt worker for Codex and Claude Code.",
   "type": "module",
   "private": true,
   "bin": {
-    "llm-workers-mcp": "dist/index.js"
+    "outsource-mcp": "dist/index.js"
   },
   "files": [
     "dist",
@@ -14,6 +14,15 @@
     "CLAUDE.md",
     ".env.example"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ROM-Cloudia/outsource.git"
+  },
+  "homepage": "https://github.com/ROM-Cloudia/outsource#readme",
+  "bugs": {
+    "url": "https://github.com/ROM-Cloudia/outsource/issues"
+  },
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },

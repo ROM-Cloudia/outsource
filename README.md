@@ -1,241 +1,176 @@
-# Local LLM Workers MCP
+# Outsource
 
-A small local MCP server that gives Codex and Claude Code two optional external workers:
+> Give Codex or Claude Code a fast, bounded Gemini grunt worker for the context-heavy work that steals attention from engineering.
 
-- `deepseek_worker` — a heavy engineering contractor for substantial, self-contained implementation work.
-- `gemini_worker` — a high-volume context and grunt worker for bulk inspection, extraction, summarisation, and repetitive mechanical work.
+![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![Model Context Protocol](https://img.shields.io/badge/MCP-stdio-6C47FF)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-The primary agent stays in charge. There is no router, classifier, agent loop, repository crawler, shell tool, queue, database, or worker-to-worker communication.
+Outsource is a small local [Model Context Protocol](https://modelcontextprotocol.io/) server exposing one optional tool: `gemini_worker`. It sends a deliberately bounded task packet to Gemini 3.5 Flash-Lite and returns untrusted text, a correlation ID, and complete token accounting.
 
-## Philosophy
-
-```text
-Codex or Claude Code (plans and decides)
-                 │
-                 ├── optionally calls deepseek_worker
-                 └── optionally calls gemini_worker
-                              │
-                    returns untrusted output
-                              │
-          primary agent reviews, tests, and integrates
-```
-
-Tool descriptions and the included `AGENTS.md` / `CLAUDE.md` guidance help the primary agent decide whether delegation is worthwhile. Calling either worker is always optional. A failed call is returned as a normal MCP tool error, so the primary agent can continue on its own.
-
-## Architecture
+It is not a router, autonomous coding agent, repository crawler, shell, queue, or memory system. Your primary agent stays in charge.
 
 ```text
-src/server.ts          MCP definitions only
-src/workers/           role prompts, explicit context composition, call coordination
-src/providers/         DeepSeek and Gemini HTTP adapters
-src/config.ts          environment configuration
-src/logger.ts          safe local JSONL logging
-src/index.ts           stdio process entry point
+Codex or Claude Code                       Gemini Flash-Lite
+  plans and decides                              │
+         │                                       │
+         ├── calls gemini_worker ────────────────┤
+         │   with selected context and limits    │
+         │                                       │
+         └── reviews the result ◀────────────────┘
+             tests and integrates
 ```
 
-The server uses the official TypeScript MCP SDK and local stdio transport. Each client launches the same compiled server implementation as a child process; stdio does not require a persistent port or daemon.
+## Why Outsource?
 
-## Requirements
+Large inventories, logs, documentation sets, classifications, and repetitive comparisons consume context without usually needing the primary agent's strongest judgment. Outsource gives that work a narrow exit ramp:
 
-- Node.js 20 or newer
-- A DeepSeek API key
-- A Gemini API key
-- Codex CLI/app and/or Claude Code
+- one purpose-built high-volume worker;
+- no automatic routing or worker-to-worker communication;
+- no filesystem, repository, shell, or unrelated environment access;
+- caller-selected thinking and output allowances within local hard ceilings;
+- a UUID `call_id` and append-only JSONL record for every attempted call;
+- explicit input, output, thinking, and total token tracking.
 
-## Install
+## Quick start
 
-After cloning or copying this directory, install dependencies and create the local environment file.
-
-Windows PowerShell:
+Requirements: Node.js 20 or newer, a Gemini API key, and Codex and/or Claude Code.
 
 ```powershell
-cd C:\path\to\llm-workers-mcp
+git clone https://github.com/ROM-Cloudia/outsource.git
+Set-Location outsource
 npm install
 Copy-Item .env.example .env
 ```
 
-macOS/Linux:
-
-```bash
-cd /path/to/llm-workers-mcp
-npm install
-cp .env.example .env
-```
-
-Edit `.env`:
+Add your key to `.env`:
 
 ```dotenv
-DEEPSEEK_API_KEY=your_deepseek_key
 GEMINI_API_KEY=your_gemini_key
 ```
 
-Then build:
+Build the stdio entry point:
 
-```sh
+```powershell
 npm run build
 ```
 
-The executable is `dist/index.js`. It loads `.env` from the project root even when a client launches it from another working directory. A real `.env` is ignored by Git.
-
-## Configuration
-
-All settings are environment variables. Only the two keys are required to use both workers; a missing key disables that worker at call time without preventing the MCP server from starting.
-
-| Variable              | Default                                            | Purpose                                                         |
-| --------------------- | -------------------------------------------------- | --------------------------------------------------------------- |
-| `DEEPSEEK_API_KEY`    | unset                                              | DeepSeek credential                                             |
-| `GEMINI_API_KEY`      | unset                                              | Gemini credential                                               |
-| `DEEPSEEK_MODEL`      | `deepseek-v4-pro`                                  | DeepSeek model override                                         |
-| `GEMINI_MODEL`        | `gemini-3.6-flash`                                 | Gemini model override                                           |
-| `DEEPSEEK_API_URL`    | `https://api.deepseek.com/chat/completions`        | DeepSeek-compatible endpoint                                    |
-| `GEMINI_API_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta` | Gemini API base URL                                             |
-| `WORKER_TIMEOUT_MS`   | `120000`                                           | Whole-request timeout, including response body                  |
-| `WORKER_LOG_FILE`     | `logs/worker-calls.jsonl`                          | Local JSONL path, relative to this project unless absolute      |
-| `WORKER_LOG_DEBUG`    | `false`                                            | Include delegated input in logs; see the security warning below |
-
-The model defaults reflect the provider documentation available when this version was built. Change them in `.env` without touching code when your account or provider requires another model.
-
-## Run directly
-
-Most users should let Codex or Claude Code launch the stdio server. For a basic startup check:
-
-```powershell
-npm start
-```
-
-The process waits for MCP JSON-RPC on stdin and intentionally prints nothing to stdout. Stop it with Ctrl+C.
+Outsource loads `.env` from its own project root even when an MCP client launches it from another working directory. `.env` is ignored by Git.
 
 ## Connect Codex
 
-Build first, then use an absolute path:
+Use the absolute path to the compiled entry point:
 
 ```powershell
-codex mcp add llm-workers -- node "C:\absolute\path\to\llm-workers-mcp\dist\index.js"
+codex mcp add outsource -- node "C:\absolute\path\to\outsource\dist\index.js"
 codex mcp list
 ```
 
-macOS/Linux:
-
-```bash
-codex mcp add llm-workers -- node /absolute/path/to/llm-workers-mcp/dist/index.js
-codex mcp list
-```
-
-In Codex, use `/mcp` to inspect connected servers. Codex stores MCP configuration in `~/.codex/config.toml`; the CLI command above manages that entry. The `.env` approach keeps keys out of the command and Codex configuration. See the [official Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
-
-Copy the contents of `AGENTS.md` into the applicable project or user-level `AGENTS.md` if you want the delegation philosophy available outside this repository.
+Copy the guidance from `AGENTS.md` into the applicable project or user instructions if you want the delegation policy available outside this repository.
 
 ## Connect Claude Code
 
-Build first, then use the same compiled entry point:
-
 ```powershell
-claude mcp add --scope user llm-workers -- node "C:\absolute\path\to\llm-workers-mcp\dist\index.js"
-claude mcp get llm-workers
+claude mcp add --scope user outsource -- node "C:\absolute\path\to\outsource\dist\index.js"
+claude mcp get outsource
 ```
 
-macOS/Linux:
+Omit `--scope user` for project-scoped configuration. Copy `CLAUDE.md` into the applicable instructions location if you want the delegation policy elsewhere.
 
-```bash
-claude mcp add --scope user llm-workers -- node /absolute/path/to/llm-workers-mcp/dist/index.js
-claude mcp get llm-workers
-```
+## The tool
 
-For project-scoped configuration, omit `--scope user`. Claude Code may ask you to approve a project-scoped local server. See the [official Claude Code MCP documentation](https://docs.anthropic.com/en/docs/claude-code/mcp).
+`gemini_worker` is intended for extraction, summarisation, inventories, classification, comparison, pattern finding, documentation digestion, and straightforward repetitive transformations.
 
-Copy the contents of `CLAUDE.md` into the applicable project or user-level `CLAUDE.md` if you want the delegation philosophy available outside this repository.
-
-## Available workers
-
-### `deepseek_worker`
-
-Use for substantial, self-contained engineering execution: whole modules, large refactors, migrations, isolated debugging, alternative implementations, and repetitive coding. The worker is prompted to produce concrete output, respect delegated scope, state uncertainties, and avoid claiming unavailable tool access.
-
-### `gemini_worker`
-
-Use for high-volume context processing and mechanical work: inspecting many supplied files, inventories, API-usage maps, classification, comparisons, log or documentation digestion, pattern extraction, and straightforward repetitive transformations. It is prompted not to redesign or invent missing facts.
-
-Both tools accept:
+Its MCP annotations are intentionally:
 
 ```json
 {
-  "task": "Required self-contained delegation",
-  "context": "Optional relevant context",
-  "instructions": "Optional constraints or output format"
+  "readOnlyHint": true,
+  "destructiveHint": false,
+  "idempotentHint": false,
+  "openWorldHint": true
 }
 ```
 
-`context` can instead be labelled chunks:
+Every call requires `task`. `context` and `instructions` are optional. Codex or Claude Code may also choose `thinking_level` and `max_output_tokens` for the task; Outsource rejects choices above local policy.
 
 ```json
 {
-  "task": "Implement the remaining REST handlers.",
+  "task": "Inventory deprecated API usage and return a table grouped by package.",
   "context": [
-    { "label": "Existing implementation", "content": "...users handler..." },
-    { "label": "API contract", "content": "...REST contract..." }
+    { "label": "frontend", "content": "...supplied files..." },
+    { "label": "backend", "content": "...supplied files..." }
   ],
-  "instructions": "Return complete changed files and list assumptions."
+  "instructions": "Cite each supplied label and preserve exceptions.",
+  "thinking_level": "low",
+  "max_output_tokens": 4096
 }
 ```
 
-A successful result is shaped like:
+A successful result includes the provider-reported model and usage:
 
 ```json
 {
   "ok": true,
-  "worker": "deepseek",
+  "call_id": "11111111-1111-4111-8111-111111111111",
+  "worker": "gemini",
   "result": "...",
-  "model": "deepseek-v4-pro",
+  "model": "gemini-3.5-flash-lite-001",
   "usage": {
     "input_tokens": 1200,
-    "output_tokens": 800,
-    "total_tokens": 2000
+    "output_tokens": 340,
+    "thinking_tokens": 180,
+    "total_tokens": 1720
   }
 }
 ```
 
-`usage` and individual counts are omitted when the provider does not return them.
+## Defaults and hard ceilings
 
-## Example delegations
+Environment variables define startup defaults and maximum caller allowances. Thinking levels are ordered `minimal < low < medium < high`.
 
-DeepSeek:
+| Variable                           | Default                                            | Purpose                                      |
+| ---------------------------------- | -------------------------------------------------- | -------------------------------------------- |
+| `GEMINI_API_KEY`                   | unset                                              | Required credential                          |
+| `GEMINI_MODEL`                     | `gemini-3.5-flash-lite`                            | Model override                               |
+| `GEMINI_DEFAULT_THINKING_LEVEL`    | `minimal`                                          | Used when the caller omits thinking          |
+| `GEMINI_MAX_THINKING_LEVEL`        | `high`                                             | Highest caller-selectable thinking level     |
+| `GEMINI_DEFAULT_MAX_OUTPUT_TOKENS` | `8192`                                             | Used when the caller omits output allowance  |
+| `GEMINI_MAX_OUTPUT_TOKENS`         | `32768`                                            | Hard caller output ceiling                   |
+| `GEMINI_API_BASE_URL`              | `https://generativelanguage.googleapis.com/v1beta` | Gemini API base URL                          |
+| `WORKER_TIMEOUT_MS`                | `120000`                                           | Whole request and response timeout           |
+| `WORKER_LOG_FILE`                  | `logs/worker-calls.jsonl`                          | Append-only local call log                   |
+| `WORKER_LOG_DEBUG`                 | `false`                                            | Include full delegated input in local logs   |
 
-> Implement the remaining REST handlers following the supplied users-handler pattern and API contract. Return complete file contents plus assumptions. Do not change routing or persistence architecture.
+Startup fails when a default exceeds its ceiling. Calls outside policy fail locally with `invalid_request` before contacting Gemini.
 
-Gemini:
+## Call tracking
 
-> Inspect the supplied components and return a table with component name, props, theme tokens, duplicated patterns, deprecated API uses, and notable exceptions. Do not redesign anything.
+Every attempt receives a UUID before policy validation or network access. The same ID appears in the result and JSONL record, making failures and successful responses easy to correlate.
 
-Poor delegation candidates include architecture decisions, ambiguous cross-cutting work, tiny tasks the primary agent can finish immediately, and anything whose output cannot be reviewed or tested.
+```json
+{"timestamp":"2026-08-10T10:00:00.000Z","callId":"11111111-1111-4111-8111-111111111111","tool":"gemini_worker","worker":"gemini","model":"gemini-3.5-flash-lite-001","taskSummary":"Inventory deprecated API usage","durationMs":842,"success":true,"usage":{"input_tokens":1200,"output_tokens":340,"thinking_tokens":180,"total_tokens":1720}}
+```
 
-## Security and context handling
+Default logs include metadata and the short task summary, not full context or instructions. `WORKER_LOG_DEBUG=true` opts into full delegated-input logging. Logging failure never fails the worker call.
 
-- Workers receive only `task`, `context`, and `instructions` supplied in that individual tool call.
-- The server does not read the repository, filesystem, shell, or unrelated environment variables for workers.
-- Never put credentials, private keys, production data, or unrelated proprietary code in delegated context.
-- Provider HTTP error bodies are not returned or logged. This avoids reflecting provider payloads that may contain sensitive values.
-- Configured API key values are redacted from logs, including debug logs.
-- Worker output is untrusted. Review diffs, run tests, and validate factual claims before integration.
+## Privacy, cost, and trust
 
-## Logging
-
-Each call appends one JSON object to `logs/worker-calls.jsonl` by default. Safe-mode fields are:
-
-- timestamp, tool, worker, and model
-- a whitespace-normalized task summary capped at 160 characters
-- duration in milliseconds
-- token usage when available
-- success/failure and a stable error code
-
-Full prompts are not logged by default. `WORKER_LOG_DEBUG=true` additionally logs the delegated task, context, and instructions. Debug logs may contain sensitive source code even though configured API keys are redacted; enable this only deliberately. Logging failures never fail a worker call.
+- Send only context needed for the individual task.
+- Never delegate credentials, private keys, production secrets, or unrelated proprietary data.
+- Each call uses a remote Gemini API and may incur provider charges.
+- Output and thinking ceilings bound caller discretion but do not guarantee a fixed bill.
+- Configured API-key values are redacted from local logs; provider error bodies are neither logged nor returned.
+- `readOnlyHint: true` describes the worker's task contract. Calls still access an external API and append local audit metadata.
+- Treat every result as untrusted. Validate facts and run the primary project's tests before integration.
 
 ## Errors
 
-Failures use stable codes: `missing_api_key`, `timeout`, `rate_limited`, `malformed_response`, `network_error`, `provider_error`, and `internal_error`. Messages are sanitized and include a `retryable` hint. The MCP server stays connected after a worker failure.
+Failures return a sanitized error with a stable code and retryability hint: `missing_api_key`, `invalid_request`, `timeout`, `rate_limited`, `malformed_response`, `network_error`, `provider_error`, or `internal_error`. A failed call does not disconnect the MCP server.
 
-## Testing and development
+## Development
 
-No test makes a real provider request. HTTP calls and worker services are mocked, while MCP registration and calls are exercised through linked in-memory transports.
+No automated test contacts a paid API. Provider HTTP calls and worker services are mocked; MCP discovery and invocation use linked in-memory transports, plus a compiled stdio smoke test.
 
 ```powershell
 npm test
@@ -244,12 +179,14 @@ npm run format:check
 npm run build
 ```
 
-Run the complete local gate with:
+Run the complete local gate:
 
 ```powershell
 npm run check
 ```
 
-Key coverage includes tool registration, both successful provider responses, missing keys, timeouts, rate limits and provider errors, malformed responses, secret-safe logs, labelled context, non-crashing MCP errors, and configuration/model overrides.
+Provider references: [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite), [Gemini thinking controls](https://ai.google.dev/gemini-api/docs/thinking), and [MCP TypeScript servers](https://ts.sdk.modelcontextprotocol.io/server).
 
-Provider references: [DeepSeek chat completions](https://api-docs.deepseek.com/api/create-chat-completion), [Gemini text generation](https://ai.google.dev/gemini-api/docs/generate-content/text-generation), and [MCP TypeScript stdio servers](https://ts.sdk.modelcontextprotocol.io/server).
+## License
+
+[MIT](LICENSE)

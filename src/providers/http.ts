@@ -1,7 +1,7 @@
 import { ProviderError } from "../errors.js";
 
 export async function postJson(
-  provider: "DeepSeek" | "Gemini",
+  provider: "Gemini",
   url: string,
   init: RequestInit,
   timeoutMs: number,
