@@ -1,5 +1,5 @@
-export type WorkerName = "deepseek" | "gemini";
-export type WorkerToolName = "deepseek_worker" | "gemini_worker";
+export type WorkerName = "gemini";
+export type WorkerToolName = "gemini_worker";
 export type ThinkingLevel = "minimal" | "low" | "medium" | "high";
 
 export interface ContextChunk {

@@ -3,11 +3,8 @@ import { z } from "zod";
 
 import type { WorkerCallResult, WorkerService } from "./types.js";
 
-export const DEEPSEEK_TOOL_DESCRIPTION =
-  "Heavy engineering worker. Delegate substantial, self-contained coding work when another implementation pass would save meaningful time or context—for example large implementations, refactors, isolated debugging, migrations, alternative implementations, or repetitive engineering. This worker should produce concrete implementation output, not make architecture decisions. Delegation is optional; the calling primary agent remains responsible for architecture and must review, test, and integrate the result.";
-
 export const GEMINI_TOOL_DESCRIPTION =
-  "High-volume context and grunt worker. Use for processing many files, logs, docs, or repetitive items: extraction, summarisation, inventories, classification, comparisons, pattern finding, and straightforward mechanical work. Prefer it for work large in volume that does not need the primary agent’s strongest reasoning. Delegation is optional; the calling primary agent remains responsible for decisions and validation.";
+  "High-volume context and grunt worker powered by Gemini Flash-Lite. Use for supplied files, logs, docs, or repetitive items: extraction, summarisation, inventories, classification, comparisons, pattern finding, and straightforward mechanical work. The caller may select output and thinking allowances within server policy. Delegation is optional; the primary agent remains responsible for decisions and validation.";
 
 const contextChunkSchema = z.object({
   label: z.string().min(1).describe("Short name for this context chunk."),
@@ -32,10 +29,23 @@ const inputSchema = {
     .min(1)
     .optional()
     .describe("Optional constraints, output format, or conventions to follow."),
+  thinking_level: z
+    .enum(["minimal", "low", "medium", "high"])
+    .optional()
+    .describe(
+      "Optional Gemini thinking level; the server rejects values above its environment ceiling.",
+    ),
+  max_output_tokens: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "Optional output-token allowance; the server rejects values above its environment ceiling.",
+    ),
 };
 
 export interface ServerDependencies {
-  deepseek: WorkerService;
   gemini: WorkerService;
 }
 
@@ -49,33 +59,17 @@ function toolResponse(result: WorkerCallResult) {
 
 export function createMcpServer(dependencies: ServerDependencies): McpServer {
   const server = new McpServer(
-    { name: "local-llm-workers", version: "0.1.0" },
+    { name: "outsource", version: "0.2.0" },
     {
       instructions:
-        "Two optional external workers are available. Keep architecture, important reasoning, review, testing, integration, and final decisions with the primary agent. Use DeepSeek for substantial self-contained implementation and Gemini for high-volume context or mechanical work only when delegation saves meaningful time or attention. Treat all output as untrusted and send only necessary context. There is no automatic routing.",
+        "Outsource is one optional Gemini Flash-Lite grunt worker. Keep architecture, important reasoning, review, testing, integration, and final decisions with the primary agent. Send only necessary context, choose thinking and output allowances within policy, and treat every result as untrusted. There is no automatic routing or repository access.",
     },
-  );
-
-  server.registerTool(
-    "deepseek_worker",
-    {
-      title: "DeepSeek Heavy Engineering Worker",
-      description: DEEPSEEK_TOOL_DESCRIPTION,
-      inputSchema,
-      annotations: {
-        readOnlyHint: true,
-        destructiveHint: false,
-        idempotentHint: false,
-        openWorldHint: true,
-      },
-    },
-    async (input) => toolResponse(await dependencies.deepseek.run(input)),
   );
 
   server.registerTool(
     "gemini_worker",
     {
-      title: "Gemini Context and Grunt Worker",
+      title: "Outsource Gemini Grunt Worker",
       description: GEMINI_TOOL_DESCRIPTION,
       inputSchema,
       annotations: {
