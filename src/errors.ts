@@ -5,6 +5,7 @@ export type ProviderErrorCode =
   | "malformed_response"
   | "network_error"
   | "provider_error"
+  | "invalid_request"
   | "internal_error";
 
 export class ProviderError extends Error {

@@ -1,5 +1,6 @@
 export type WorkerName = "deepseek" | "gemini";
 export type WorkerToolName = "deepseek_worker" | "gemini_worker";
+export type ThinkingLevel = "minimal" | "low" | "medium" | "high";
 
 export interface ContextChunk {
   label: string;
@@ -10,6 +11,20 @@ export interface WorkerInput {
   task: string;
   context?: string | ContextChunk[] | undefined;
   instructions?: string | undefined;
+  thinking_level?: ThinkingLevel | undefined;
+  max_output_tokens?: number | undefined;
+}
+
+export interface GeminiControlPolicy {
+  defaultThinkingLevel: ThinkingLevel;
+  maxThinkingLevel: ThinkingLevel;
+  defaultMaxOutputTokens: number;
+  maxOutputTokens: number;
+}
+
+export interface ResolvedGeminiControls {
+  thinkingLevel: ThinkingLevel;
+  maxOutputTokens: number;
 }
 
 export interface TokenUsage {
