@@ -8,12 +8,19 @@ import { JsonlLogger } from "../src/logger.js";
 
 const baseEvent = {
   timestamp: "2026-08-10T10:00:00.000Z",
-  tool: "deepseek_worker" as const,
-  worker: "deepseek" as const,
-  model: "deepseek-v4-pro",
+  callId: "11111111-1111-4111-8111-111111111111",
+  tool: "gemini_worker" as const,
+  worker: "gemini" as const,
+  model: "gemini-3.5-flash-lite",
   taskSummary: "Implement module with api-secret-value",
   durationMs: 12,
   success: true,
+  usage: {
+    input_tokens: 10,
+    output_tokens: 3,
+    thinking_tokens: 5,
+    total_tokens: 18,
+  },
   input: {
     task: "Implement module with api-secret-value",
     context: "source contains gem-secret-value",
@@ -38,6 +45,13 @@ describe("JsonlLogger", () => {
     expect(content).not.toContain("api-secret-value");
     expect(content).not.toContain("gem-secret-value");
     expect(event.taskSummary).toBe("Implement module with [REDACTED]");
+    expect(event.callId).toBe("11111111-1111-4111-8111-111111111111");
+    expect(event.usage).toEqual({
+      input_tokens: 10,
+      output_tokens: 3,
+      thinking_tokens: 5,
+      total_tokens: 18,
+    });
     expect(event).not.toHaveProperty("input");
   });
 

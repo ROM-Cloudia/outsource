@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto";
+
+import { resolveGeminiControls } from "../config.js";
 import { toSafeProviderError } from "../errors.js";
 import type {
+  GeminiControlPolicy,
   LocalLogger,
   Provider,
   WorkerInput,
@@ -15,7 +19,9 @@ export interface CreateWorkerOptions {
   systemPrompt: string;
   provider: Provider;
   logger: LocalLogger;
+  policy: GeminiControlPolicy;
   now?: () => number;
+  createCallId?: () => string;
 }
 
 function summarize(task: string): string {
@@ -30,14 +36,18 @@ export function createWorker(options: CreateWorkerOptions): WorkerService {
 
   return {
     async run(input: WorkerInput) {
+      const callId = (options.createCallId ?? randomUUID)();
       const startedAt = now();
       try {
+        const controls = resolveGeminiControls(input, options.policy);
         const response = await options.provider.run({
           system: options.systemPrompt,
           user: buildUserPrompt(input),
+          controls,
         });
         const result = {
           ok: true as const,
+          call_id: callId,
           worker: options.name,
           result: response.result,
           model: response.model,
@@ -45,6 +55,7 @@ export function createWorker(options: CreateWorkerOptions): WorkerService {
         };
         await options.logger.log({
           timestamp: new Date().toISOString(),
+          callId,
           tool: options.tool,
           worker: options.name,
           model: response.model,
@@ -59,6 +70,7 @@ export function createWorker(options: CreateWorkerOptions): WorkerService {
         const error = toSafeProviderError(unknownError);
         const result = {
           ok: false as const,
+          call_id: callId,
           worker: options.name,
           model: options.provider.model,
           error: {
@@ -69,6 +81,7 @@ export function createWorker(options: CreateWorkerOptions): WorkerService {
         };
         await options.logger.log({
           timestamp: new Date().toISOString(),
+          callId,
           tool: options.tool,
           worker: options.name,
           model: options.provider.model,

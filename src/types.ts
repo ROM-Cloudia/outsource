@@ -54,6 +54,7 @@ export interface Provider {
 export type WorkerCallResult =
   | {
       ok: true;
+      call_id: string;
       worker: WorkerName;
       result: string;
       model: string;
@@ -61,6 +62,7 @@ export type WorkerCallResult =
     }
   | {
       ok: false;
+      call_id: string;
       worker: WorkerName;
       model: string;
       error: {
@@ -76,6 +78,7 @@ export interface WorkerService {
 
 export interface LogEvent {
   timestamp: string;
+  callId: string;
   tool: WorkerToolName;
   worker: WorkerName;
   model: string;
