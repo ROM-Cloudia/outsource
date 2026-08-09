@@ -149,7 +149,10 @@ describe("GeminiProvider", () => {
       vi.fn<typeof fetch>().mockRejectedValue(reason),
     );
 
-    await expect(provider.run(prompt)).rejects.toMatchObject({ code, retryable });
+    await expect(provider.run(prompt)).rejects.toMatchObject({
+      code,
+      retryable,
+    });
   });
 
   it("maps an aborted response body to a timeout", async () => {

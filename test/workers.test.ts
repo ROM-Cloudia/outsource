@@ -125,7 +125,11 @@ describe("createWorker", () => {
       },
     });
     expect(logger.log).toHaveBeenCalledWith(
-      expect.objectContaining({ callId, success: false, errorCode: "rate_limited" }),
+      expect.objectContaining({
+        callId,
+        success: false,
+        errorCode: "rate_limited",
+      }),
     );
   });
 

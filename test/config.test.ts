@@ -58,9 +58,15 @@ describe("loadConfig", () => {
 
   it.each([
     [{ WORKER_TIMEOUT_MS: "nope" }, "WORKER_TIMEOUT_MS"],
-    [{ GEMINI_DEFAULT_THINKING_LEVEL: "extreme" }, "GEMINI_DEFAULT_THINKING_LEVEL"],
+    [
+      { GEMINI_DEFAULT_THINKING_LEVEL: "extreme" },
+      "GEMINI_DEFAULT_THINKING_LEVEL",
+    ],
     [{ GEMINI_MAX_THINKING_LEVEL: "off" }, "GEMINI_MAX_THINKING_LEVEL"],
-    [{ GEMINI_DEFAULT_MAX_OUTPUT_TOKENS: "0" }, "GEMINI_DEFAULT_MAX_OUTPUT_TOKENS"],
+    [
+      { GEMINI_DEFAULT_MAX_OUTPUT_TOKENS: "0" },
+      "GEMINI_DEFAULT_MAX_OUTPUT_TOKENS",
+    ],
     [{ GEMINI_MAX_OUTPUT_TOKENS: "1.5" }, "GEMINI_MAX_OUTPUT_TOKENS"],
   ])("rejects invalid environment policy %#", (env, variable) => {
     expect(() => loadConfig(env)).toThrow(variable);

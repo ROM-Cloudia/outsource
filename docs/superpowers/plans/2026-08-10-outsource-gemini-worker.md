@@ -25,12 +25,14 @@
 ### Task 1: Define Gemini policy and caller-control contracts
 
 **Files:**
+
 - Modify: `src/types.ts`
 - Modify: `src/config.ts`
 - Modify: `src/errors.ts`
 - Test: `test/config.test.ts`
 
 **Interfaces:**
+
 - Produces: `ThinkingLevel = "minimal" | "low" | "medium" | "high"`.
 - Produces: `WorkerInput.thinking_level?: ThinkingLevel` and `WorkerInput.max_output_tokens?: number`.
 - Produces: `GeminiControlPolicy` with default and maximum thinking/output fields.
@@ -92,11 +94,13 @@ git commit -m "feat: add bounded Gemini call controls"
 ### Task 2: Send resolved controls and capture thinking usage
 
 **Files:**
+
 - Modify: `src/providers/gemini.ts`
 - Delete: `src/providers/deepseek.ts`
 - Modify: `test/providers.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ProviderPrompt` carrying concrete `ResolvedGeminiControls`.
 - Produces: Gemini request `generationConfig.maxOutputTokens` and `generationConfig.thinkingConfig.thinkingLevel`.
 - Produces: `TokenUsage.thinking_tokens` from `usageMetadata.thoughtsTokenCount`.
@@ -146,6 +150,7 @@ git commit -m "feat: control Gemini output and thinking"
 ### Task 3: Correlate every call with JSONL tracking
 
 **Files:**
+
 - Modify: `src/workers/worker.ts`
 - Modify: `src/types.ts`
 - Modify: `src/logger.ts`
@@ -153,6 +158,7 @@ git commit -m "feat: control Gemini output and thinking"
 - Modify: `test/logger.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GeminiControlPolicy` and optional `createCallId?: () => string` in `CreateWorkerOptions`.
 - Produces: `call_id` on both variants of `WorkerCallResult`.
 - Produces: `LogEvent.callId` matching the returned call ID.
@@ -193,6 +199,7 @@ git commit -m "feat: track Gemini calls and thinking usage"
 ### Task 4: Reduce MCP and runtime composition to one read-only Gemini tool
 
 **Files:**
+
 - Modify: `src/server.ts`
 - Modify: `src/index.ts`
 - Modify: `src/workers/prompts.ts`
@@ -200,6 +207,7 @@ git commit -m "feat: track Gemini calls and thinking usage"
 - Modify: `test/stdio.test.ts`
 
 **Interfaces:**
+
 - Consumes: a single `gemini: WorkerService` dependency.
 - Produces: exactly one tool definition named `gemini_worker` with validated optional controls.
 
@@ -240,6 +248,7 @@ git commit -m "refactor: expose only the Gemini worker"
 ### Task 5: Rebrand and publish a polished repository front page
 
 **Files:**
+
 - Modify: `README.md`
 - Modify: `AGENTS.md`
 - Modify: `CLAUDE.md`
@@ -253,6 +262,7 @@ git commit -m "refactor: expose only the Gemini worker"
 - Retain: `docs/superpowers/plans/2026-08-10-outsource-gemini-worker.md`
 
 **Interfaces:**
+
 - Produces: public project identity `outsource` and package identity `outsource-mcp`.
 - Produces: copy-paste Codex and Claude Code setup instructions that still target the existing absolute `dist/index.js` path.
 
@@ -299,10 +309,12 @@ git commit -m "docs: launch Outsource Gemini worker"
 ### Task 6: Verify, publish, and audit the public repository
 
 **Files:**
+
 - Verify all tracked project files.
 - Do not modify any other local or remote repository.
 
 **Interfaces:**
+
 - Produces: clean verified `main` branch.
 - Produces: one new public GitHub repository named `outsource` containing the verified commit.
 

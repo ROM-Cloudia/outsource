@@ -14,7 +14,8 @@ afterEach(async () => {
 async function connect(gemini: WorkerService) {
   const server = createMcpServer({ gemini });
   const client = new Client({ name: "test-client", version: "1.0.0" });
-  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await client.connect(clientTransport);
   openClients.push(client);

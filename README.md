@@ -129,18 +129,18 @@ A successful result includes the provider-reported model and usage:
 
 Environment variables define startup defaults and maximum caller allowances. Thinking levels are ordered `minimal < low < medium < high`.
 
-| Variable                           | Default                                            | Purpose                                      |
-| ---------------------------------- | -------------------------------------------------- | -------------------------------------------- |
-| `GEMINI_API_KEY`                   | unset                                              | Required credential                          |
-| `GEMINI_MODEL`                     | `gemini-3.5-flash-lite`                            | Model override                               |
-| `GEMINI_DEFAULT_THINKING_LEVEL`    | `minimal`                                          | Used when the caller omits thinking          |
-| `GEMINI_MAX_THINKING_LEVEL`        | `high`                                             | Highest caller-selectable thinking level     |
-| `GEMINI_DEFAULT_MAX_OUTPUT_TOKENS` | `8192`                                             | Used when the caller omits output allowance  |
-| `GEMINI_MAX_OUTPUT_TOKENS`         | `32768`                                            | Hard caller output ceiling                   |
-| `GEMINI_API_BASE_URL`              | `https://generativelanguage.googleapis.com/v1beta` | Gemini API base URL                          |
-| `WORKER_TIMEOUT_MS`                | `120000`                                           | Whole request and response timeout           |
-| `WORKER_LOG_FILE`                  | `logs/worker-calls.jsonl`                          | Append-only local call log                   |
-| `WORKER_LOG_DEBUG`                 | `false`                                            | Include full delegated input in local logs   |
+| Variable                           | Default                                            | Purpose                                     |
+| ---------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| `GEMINI_API_KEY`                   | unset                                              | Required credential                         |
+| `GEMINI_MODEL`                     | `gemini-3.5-flash-lite`                            | Model override                              |
+| `GEMINI_DEFAULT_THINKING_LEVEL`    | `minimal`                                          | Used when the caller omits thinking         |
+| `GEMINI_MAX_THINKING_LEVEL`        | `high`                                             | Highest caller-selectable thinking level    |
+| `GEMINI_DEFAULT_MAX_OUTPUT_TOKENS` | `8192`                                             | Used when the caller omits output allowance |
+| `GEMINI_MAX_OUTPUT_TOKENS`         | `32768`                                            | Hard caller output ceiling                  |
+| `GEMINI_API_BASE_URL`              | `https://generativelanguage.googleapis.com/v1beta` | Gemini API base URL                         |
+| `WORKER_TIMEOUT_MS`                | `120000`                                           | Whole request and response timeout          |
+| `WORKER_LOG_FILE`                  | `logs/worker-calls.jsonl`                          | Append-only local call log                  |
+| `WORKER_LOG_DEBUG`                 | `false`                                            | Include full delegated input in local logs  |
 
 Startup fails when a default exceeds its ceiling. Calls outside policy fail locally with `invalid_request` before contacting Gemini.
 
@@ -149,7 +149,22 @@ Startup fails when a default exceeds its ceiling. Calls outside policy fail loca
 Every attempt receives a UUID before policy validation or network access. The same ID appears in the result and JSONL record, making failures and successful responses easy to correlate.
 
 ```json
-{"timestamp":"2026-08-10T10:00:00.000Z","callId":"11111111-1111-4111-8111-111111111111","tool":"gemini_worker","worker":"gemini","model":"gemini-3.5-flash-lite-001","taskSummary":"Inventory deprecated API usage","durationMs":842,"success":true,"usage":{"input_tokens":1200,"output_tokens":340,"thinking_tokens":180,"total_tokens":1720}}
+{
+  "timestamp": "2026-08-10T10:00:00.000Z",
+  "callId": "11111111-1111-4111-8111-111111111111",
+  "tool": "gemini_worker",
+  "worker": "gemini",
+  "model": "gemini-3.5-flash-lite-001",
+  "taskSummary": "Inventory deprecated API usage",
+  "durationMs": 842,
+  "success": true,
+  "usage": {
+    "input_tokens": 1200,
+    "output_tokens": 340,
+    "thinking_tokens": 180,
+    "total_tokens": 1720
+  }
+}
 ```
 
 Default logs include metadata and the short task summary, not full context or instructions. `WORKER_LOG_DEBUG=true` opts into full delegated-input logging. Logging failure never fails the worker call.
