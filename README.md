@@ -1,4 +1,4 @@
-# Outsource
+# Gemini Agent
 
 > Give Codex or Claude Code a fast, bounded Gemini grunt worker for the context-heavy work that steals attention from engineering.
 
@@ -6,7 +6,7 @@
 ![Model Context Protocol](https://img.shields.io/badge/MCP-stdio-6C47FF)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-Outsource is a small local [Model Context Protocol](https://modelcontextprotocol.io/) server exposing one optional tool: `gemini_worker`. It sends a deliberately bounded task packet to Gemini 3.5 Flash-Lite and returns untrusted text, a correlation ID, and complete token accounting.
+Gemini Agent is a small local [Model Context Protocol](https://modelcontextprotocol.io/) server exposing one optional tool: `gemini_worker`. It sends a deliberately bounded task packet to Gemini 3.5 Flash-Lite and returns untrusted text, a correlation ID, and complete token accounting.
 
 It is not a router, autonomous coding agent, repository crawler, shell, queue, or memory system. Your primary agent stays in charge.
 
@@ -21,9 +21,9 @@ Codex or Claude Code                       Gemini Flash-Lite
              tests and integrates
 ```
 
-## Why Outsource?
+## Why Gemini Agent?
 
-Large inventories, logs, documentation sets, classifications, and repetitive comparisons consume context without usually needing the primary agent's strongest judgment. Outsource gives that work a narrow exit ramp:
+Large inventories, logs, documentation sets, classifications, and repetitive comparisons consume context without usually needing the primary agent's strongest judgment. Gemini Agent gives that work a narrow exit ramp:
 
 - one purpose-built high-volume worker;
 - no automatic routing or worker-to-worker communication;
@@ -37,8 +37,8 @@ Large inventories, logs, documentation sets, classifications, and repetitive com
 Requirements: Node.js 20 or newer, a Gemini API key, and Codex and/or Claude Code.
 
 ```powershell
-git clone https://github.com/ROM-Cloudia/outsource.git
-Set-Location outsource
+git clone https://github.com/ROM-Cloudia/gemini-agent.git
+Set-Location gemini-agent
 npm install
 Copy-Item .env.example .env
 ```
@@ -55,14 +55,23 @@ Build the stdio entry point:
 npm run build
 ```
 
-Outsource loads `.env` from its own project root even when an MCP client launches it from another working directory. `.env` is ignored by Git.
+Gemini Agent loads `.env` from its own project root even when an MCP client launches it from another working directory. `.env` is ignored by Git.
+
+### GitHub Packages
+
+The release is also published as `@rom-cloudia/gemini-agent` on GitHub Packages. GitHub's npm registry requires authentication even for public packages:
+
+```powershell
+npm config set @rom-cloudia:registry https://npm.pkg.github.com
+npm install --global @rom-cloudia/gemini-agent
+```
 
 ## Connect Codex
 
 Use the absolute path to the compiled entry point:
 
 ```powershell
-codex mcp add outsource -- node "C:\absolute\path\to\outsource\dist\index.js"
+codex mcp add gemini-agent -- node "C:\absolute\path\to\gemini-agent\dist\index.js"
 codex mcp list
 ```
 
@@ -71,8 +80,8 @@ Copy the guidance from `AGENTS.md` into the applicable project or user instructi
 ## Connect Claude Code
 
 ```powershell
-claude mcp add --scope user outsource -- node "C:\absolute\path\to\outsource\dist\index.js"
-claude mcp get outsource
+claude mcp add --scope user gemini-agent -- node "C:\absolute\path\to\gemini-agent\dist\index.js"
+claude mcp get gemini-agent
 ```
 
 Omit `--scope user` for project-scoped configuration. Copy `CLAUDE.md` into the applicable instructions location if you want the delegation policy elsewhere.
@@ -92,7 +101,7 @@ Its MCP annotations are intentionally:
 }
 ```
 
-Every call requires `task`. `context` and `instructions` are optional. Codex or Claude Code may also choose `thinking_level` and `max_output_tokens` for the task; Outsource rejects choices above local policy.
+Every call requires `task`. `context` and `instructions` are optional. Codex or Claude Code may also choose `thinking_level` and `max_output_tokens` for the task; Gemini Agent rejects choices above local policy.
 
 ```json
 {

@@ -1,33 +1,38 @@
 {
-  "name": "outsource-mcp",
+  "name": "@rom-cloudia/gemini-agent",
   "version": "0.2.0",
   "description": "A bounded Gemini Flash-Lite grunt worker for Codex and Claude Code.",
   "type": "module",
-  "private": true,
+  "private": false,
   "bin": {
-    "outsource-mcp": "dist/index.js"
+    "gemini-agent": "dist/index.js"
   },
   "files": [
     "dist",
     "README.md",
+    "LICENSE",
     "AGENTS.md",
     "CLAUDE.md",
     ".env.example"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ROM-Cloudia/outsource.git"
+    "url": "git+https://github.com/ROM-Cloudia/gemini-agent.git"
   },
-  "homepage": "https://github.com/ROM-Cloudia/outsource#readme",
+  "homepage": "https://github.com/ROM-Cloudia/gemini-agent#readme",
   "bugs": {
-    "url": "https://github.com/ROM-Cloudia/outsource/issues"
+    "url": "https://github.com/ROM-Cloudia/gemini-agent/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
   },
   "license": "MIT",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
     "test": "npm run build && vitest run",
@@ -35,7 +40,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run typecheck && npm test && npm run build"
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run check"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

@@ -1,14 +1,14 @@
-# Outsource Gemini Worker Design
+# Gemini Agent Worker Design
 
 ## Purpose
 
-Turn the existing two-provider MCP server into `outsource`: one optional Gemini Flash-Lite grunt worker for Codex and Claude Code. The primary coding agent remains responsible for architecture, judgment, verification, integration, and the final answer. The worker receives only the task packet supplied in an individual MCP call and returns untrusted text plus auditable call metadata.
+Turn the existing two-provider MCP server into `gemini-agent`: one optional Gemini Flash-Lite grunt worker for Codex and Claude Code. The primary coding agent remains responsible for architecture, judgment, verification, integration, and the final answer. The worker receives only the task packet supplied in an individual MCP call and returns untrusted text plus auditable call metadata.
 
 ## Scope
 
-The release removes DeepSeek completely from source code, configuration examples, tests, runtime composition, tool discovery, and current documentation. The existing local directory and MCP registration may remain unchanged so installed clients continue to launch the same compiled entry point, while package, server, and public-facing names become `outsource`.
+The release removes DeepSeek completely from source code, configuration examples, tests, runtime composition, tool discovery, and current documentation. The existing local directory may remain unchanged while package, server, MCP registration, and public-facing names become `gemini-agent`.
 
-The public GitHub repository will be named `outsource` and only this repository will be created or changed. It will be public from creation. No other local or remote repository is in scope.
+The public GitHub repository will be named `gemini-agent`, and only the existing project repository will be renamed or changed. It remains public. No other local or remote repository is in scope.
 
 ## MCP surface
 
@@ -58,7 +58,7 @@ Existing missing-credential, timeout, rate-limit, malformed-response, network, p
 
 ## Documentation and public front page
 
-The README becomes the GitHub front page for `outsource`. It will lead with a concise value proposition, explain the trust boundary, show the one-tool architecture, provide quick-start instructions for Codex and Claude Code, document every environment and per-call control, show result and JSONL examples, and cover privacy, cost controls, development, and verification. It will not claim repository access or autonomous editing.
+The README becomes the GitHub front page for `gemini-agent`. It will lead with a concise value proposition, explain the trust boundary, show the one-tool architecture, provide quick-start instructions for Codex and Claude Code, document every environment and per-call control, show result and JSONL examples, and cover privacy, cost controls, development, and verification. It will not claim repository access or autonomous editing.
 
 The old two-worker design and plan are removed so current checked-in documentation has no DeepSeek setup or routing instructions. `AGENTS.md`, `CLAUDE.md`, `.env.example`, package metadata, and examples describe only Gemini.
 
@@ -77,4 +77,4 @@ Development follows red-green TDD. Tests must prove:
 9. The compiled stdio entry point starts outside the project directory and exposes the single tool.
 10. Formatting, type checking, all tests, and production build pass from a clean worktree.
 
-The public repository is complete only after the verified commit is pushed to a newly created public `outsource` repository and its public visibility and default branch are confirmed without modifying any other repository.
+The public repository is complete only after the verified commit is pushed to the renamed public `gemini-agent` repository and its public visibility and default branch are confirmed without modifying any other repository.

@@ -1,4 +1,4 @@
-# Outsource Gemini Worker Implementation Plan
+# Gemini Agent Worker Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -18,7 +18,7 @@
 - Record input, output, thinking, and total tokens when Gemini supplies them.
 - Remove DeepSeek from current code, tests, examples, configuration, and documentation without reading or rewriting the ignored `.env` credential file.
 - Preserve the existing local directory and MCP registration path so installed clients continue to start `dist/index.js`.
-- Create or modify only the public GitHub repository named `outsource`; do not touch any other remote repository.
+- Create or modify only the public GitHub repository named `gemini-agent`; do not touch any other remote repository.
 
 ---
 
@@ -213,7 +213,7 @@ git commit -m "feat: track Gemini calls and thinking usage"
 
 - [ ] **Step 1: Write failing single-tool discovery tests**
 
-Require the tool list to equal `["gemini_worker"]`, inspect annotations and assert `readOnlyHint === true`, call it with `thinking_level: "medium"` and `max_output_tokens: 2048`, and confirm exact dispatch input. Update stdio expectations to one tool and `outsource` instructions.
+Require the tool list to equal `["gemini_worker"]`, inspect annotations and assert `readOnlyHint === true`, call it with `thinking_level: "medium"` and `max_output_tokens: 2048`, and confirm exact dispatch input. Update stdio expectations to one tool and `gemini-agent` instructions.
 
 - [ ] **Step 2: Run focused tests and verify RED**
 
@@ -258,17 +258,17 @@ git commit -m "refactor: expose only the Gemini worker"
 - Create: `LICENSE`
 - Delete: `docs/superpowers/specs/2026-08-10-llm-workers-mcp-design.md`
 - Delete: `docs/superpowers/plans/2026-08-10-llm-workers-mcp.md`
-- Retain: `docs/superpowers/specs/2026-08-10-outsource-gemini-worker-design.md`
-- Retain: `docs/superpowers/plans/2026-08-10-outsource-gemini-worker.md`
+- Retain: `docs/superpowers/specs/2026-08-10-gemini-agent-worker-design.md`
+- Retain: `docs/superpowers/plans/2026-08-10-gemini-agent-worker.md`
 
 **Interfaces:**
 
-- Produces: public project identity `outsource` and package identity `outsource-mcp`.
+- Produces: public project and server identity `gemini-agent` and package identity `@rom-cloudia/gemini-agent`.
 - Produces: copy-paste Codex and Claude Code setup instructions that still target the existing absolute `dist/index.js` path.
 
 - [ ] **Step 1: Add a failing repository-content test**
 
-Create `test/repository.test.ts` that scans tracked current source/config/test/docs files (excluding `.git`, `node_modules`, `dist`, logs, and ignored `.env`) and requires zero case-insensitive occurrences of the removed provider name. Assert the README contains `# Outsource`, `gemini_worker`, `readOnlyHint`, all four control variables, `call_id`, Codex setup, Claude Code setup, privacy guidance, and an MIT license reference. Create `LICENSE` with the standard MIT terms and `Copyright (c) 2026 Outsource contributors`.
+Create `test/repository.test.ts` that scans tracked current source/config/test/docs files (excluding `.git`, `node_modules`, `dist`, logs, and ignored `.env`) and requires zero case-insensitive occurrences of the removed provider name. Assert the README contains `# Gemini Agent`, `gemini_worker`, `readOnlyHint`, all four control variables, `call_id`, Codex setup, Claude Code setup, privacy guidance, and an MIT license reference. Create `LICENSE` with the standard MIT terms and `Copyright (c) 2026 Gemini Agent contributors`.
 
 - [ ] **Step 2: Run the repository test and verify RED**
 
@@ -280,7 +280,7 @@ Expected: numerous stale two-provider references and the old title make the test
 
 Make the README front page follow this order:
 
-1. `# Outsource` and a one-line pitch;
+1. `# Gemini Agent` and a one-line pitch;
 2. trust-boundary architecture diagram;
 3. “Why” and “What it does” sections;
 4. quick start;
@@ -303,7 +303,7 @@ Expected: the repository content test passes with no stale provider references.
 
 ```powershell
 git add -A
-git commit -m "docs: launch Outsource Gemini worker"
+git commit -m "docs: launch Gemini Agent worker"
 ```
 
 ### Task 6: Verify, publish, and audit the public repository
@@ -316,7 +316,7 @@ git commit -m "docs: launch Outsource Gemini worker"
 **Interfaces:**
 
 - Produces: clean verified `main` branch.
-- Produces: one new public GitHub repository named `outsource` containing the verified commit.
+- Produces: the public GitHub repository named `gemini-agent` containing the verified commit.
 
 - [ ] **Step 1: Run the complete local verification gate**
 
@@ -330,16 +330,16 @@ Run targeted searches proving one tool, requested read-only annotation, Flash-Li
 
 Expected: every requested invariant is present, removed content search is empty, diff check is clean, and no uncommitted changes remain after the final commit.
 
-- [ ] **Step 3: Create only the public `outsource` repository**
+- [ ] **Step 3: Rename only the public repository to `gemini-agent`**
 
-Use the authenticated GitHub browser session or an available authenticated GitHub client. Create exactly one repository named `outsource`, choose **Public**, do not initialize it with remote-generated files, and record its HTTPS URL. Before confirming creation, visually verify the owner, repository name, and public visibility.
+Use the authenticated GitHub API or an available authenticated GitHub client. Rename exactly the existing project repository to `gemini-agent`, retain **Public** visibility, and record its HTTPS URL. Verify the owner, repository name, and public visibility.
 
 - [ ] **Step 4: Push the verified branch**
 
 The authenticated GitHub credential belongs to `ROM-Cloudia`. After GitHub returns the expected repository page, add its exact HTTPS URL as `origin`, push `main`, and set upstream:
 
 ```powershell
-git remote add origin https://github.com/ROM-Cloudia/outsource.git
+git remote set-url origin https://github.com/ROM-Cloudia/gemini-agent.git
 git push -u origin main
 ```
 

@@ -39,6 +39,6 @@ async function main(): Promise<void> {
 }
 
 main().catch(() => {
-  process.stderr.write("outsource: failed to start\n");
+  process.stderr.write("gemini-agent: failed to start\n");
   process.exitCode = 1;
 });

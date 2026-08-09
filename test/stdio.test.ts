@@ -21,7 +21,7 @@ describe("compiled stdio entry point", () => {
       await client.connect(transport);
       const { tools } = await client.listTools();
       expect(tools.map(({ name }) => name)).toEqual(["gemini_worker"]);
-      expect(client.getInstructions()).toContain("Outsource");
+      expect(client.getInstructions()).toContain("Gemini Agent");
     } finally {
       await client.close();
     }
