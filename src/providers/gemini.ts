@@ -49,6 +49,12 @@ export class GeminiProvider implements Provider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: prompt.system }] },
           contents: [{ role: "user", parts: [{ text: prompt.user }] }],
+          generationConfig: {
+            maxOutputTokens: prompt.controls.maxOutputTokens,
+            thinkingConfig: {
+              thinkingLevel: prompt.controls.thinkingLevel,
+            },
+          },
         }),
       },
       this.config.timeoutMs,
@@ -85,15 +91,17 @@ export class GeminiProvider implements Provider {
     if (!isRecord(value)) return undefined;
     const input_tokens = numeric(value.promptTokenCount);
     const output_tokens = numeric(value.candidatesTokenCount);
+    const thinking_tokens = numeric(value.thoughtsTokenCount);
     const total_tokens = numeric(value.totalTokenCount);
     if (
       input_tokens === undefined &&
       output_tokens === undefined &&
+      thinking_tokens === undefined &&
       total_tokens === undefined
     ) {
       return undefined;
     }
-    return { input_tokens, output_tokens, total_tokens };
+    return { input_tokens, output_tokens, thinking_tokens, total_tokens };
   }
 
   private malformed(): never {

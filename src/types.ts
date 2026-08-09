@@ -30,12 +30,14 @@ export interface ResolvedGeminiControls {
 export interface TokenUsage {
   input_tokens?: number | undefined;
   output_tokens?: number | undefined;
+  thinking_tokens?: number | undefined;
   total_tokens?: number | undefined;
 }
 
 export interface ProviderPrompt {
   system: string;
   user: string;
+  controls: ResolvedGeminiControls;
 }
 
 export interface ProviderResult {
