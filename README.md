@@ -1,4 +1,4 @@
-# Gemini Agent
+# <img src="assets/logo.svg" width="32" height="32" style="vertical-align: middle; margin-right: 8px;" alt="Gemini Agent logo"> Gemini Agent
 
 > Give Codex or Claude Code a fast, bounded Gemini grunt worker for the context-heavy work that steals attention from engineering.
 
@@ -139,7 +139,7 @@ A successful result includes the provider-reported model and usage:
 Environment variables define startup defaults and maximum caller allowances. Thinking levels are ordered `minimal < low < medium < high`.
 
 | Variable                           | Default                                            | Purpose                                     |
-| ---------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| ----------------------------------- | --------------------------------------------------- | -------------------------------------------- |
 | `GEMINI_API_KEY`                   | unset                                              | Required credential                         |
 | `GEMINI_MODEL`                     | `gemini-3.5-flash-lite`                            | Model override                              |
 | `GEMINI_DEFAULT_THINKING_LEVEL`    | `minimal`                                          | Used when the caller omits thinking         |
